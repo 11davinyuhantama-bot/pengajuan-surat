@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/../config/auth.php';require_role(['pejabat']);
+$id=(int)($_GET['id']??0);
+$stmt=$pdo->prepare('SELECT p.*,u.nama,j.nama_surat,st.nis,st.kelas,n.nomor_lengkap FROM pengajuan_surat p JOIN users u ON u.id=p.user_id JOIN jenis_surat j ON j.id=p.jenis_surat_id LEFT JOIN siswa st ON st.user_id=u.id LEFT JOIN nomor_surat n ON n.pengajuan_id=p.id WHERE p.id=? AND p.status IN ("Disetujui","Ditolak Pejabat")');
+$stmt->execute([$id]);$p=$stmt->fetch();if(!$p){http_response_code(404);exit('Riwayat keputusan tidak ditemukan.');}
+$title='Detail Keputusan';require __DIR__.'/../includes/header.php';
+?><div class="card p-4"><div class="d-flex justify-content-between"><h1 class="h5"><?=e($p['kode_registrasi'])?> · <?=e($p['status'])?></h1><a class="btn btn-outline-secondary btn-sm" href="riwayat.php">Kembali ke riwayat</a></div><dl class="row mt-3"><dt class="col-sm-3">Siswa</dt><dd class="col-sm-9"><?=e($p['nama'])?> — <?=e($p['nis']??'—')?> / <?=e($p['kelas']??'—')?></dd><dt class="col-sm-3">Jenis surat</dt><dd class="col-sm-9"><?=e($p['nama_surat'])?></dd><dt class="col-sm-3">Keperluan</dt><dd class="col-sm-9"><?=nl2br(e($p['keperluan']))?></dd><dt class="col-sm-3">Catatan pejabat</dt><dd class="col-sm-9"><?=nl2br(e($p['catatan_pejabat']))?></dd><dt class="col-sm-3">Nomor surat</dt><dd class="col-sm-9"><?=e($p['nomor_lengkap']??'—')?></dd></dl><?php if($p['nomor_lengkap']):?><a class="btn btn-primary" href="../surat/preview.php?id=<?=$id?>">Preview surat</a><?php endif?></div><?php require __DIR__.'/../includes/footer.php';
